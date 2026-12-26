@@ -121,6 +121,9 @@
       "child_lock": {
         "name": "[%key:component::midea::entity::switch::child_lock::name%]"
       },
+      "cleaning_reminder": {
+        "name": "Cleaning reminder"
+      },
       "door_warn": {
         "name": "Door warning"
       },
@@ -153,6 +156,9 @@
       },
       "night_mode": {
         "name": "Night mode"
+      },
+      "oilcup_full": {
+        "name": "Oil cup full"
       },
       "protection": {
         "name": "Protection"

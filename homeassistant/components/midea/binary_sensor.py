@@ -110,6 +110,20 @@ BINARY_SENSORS: list[MideaBinarySensorEntityDescription] = [
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     MideaBinarySensorEntityDescription(
+        key="cleaning_reminder",
+        translation_key="cleaning_reminder",
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        models=[DeviceType.B6],
+    ),
+    MideaBinarySensorEntityDescription(
+        key="oilcup_full",
+        translation_key="oilcup_full",
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        models=[DeviceType.B6],
+    ),
+    MideaBinarySensorEntityDescription(
         key="full_dust",
         translation_key="full_dust",
         device_class=BinarySensorDeviceClass.PROBLEM,

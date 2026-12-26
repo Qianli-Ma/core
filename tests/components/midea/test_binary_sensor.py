@@ -7,6 +7,7 @@ from midealocal.const import DeviceType
 from midealocal.devices.a1 import DeviceAttributes as A1Attributes
 from midealocal.devices.ac import DeviceAttributes as ACAttributes
 from midealocal.devices.b0 import DeviceAttributes as B0Attributes
+from midealocal.devices.b6 import DeviceAttributes as B6Attributes
 from midealocal.devices.ca import DeviceAttributes as CAAttributes
 from midealocal.devices.dc import DeviceAttributes as DCAttributes
 from midealocal.devices.e1 import DeviceAttributes as E1Attributes
@@ -157,6 +158,43 @@ async def test_all_entities(
         await setup_integration(hass, config_entry, device)
 
     await snapshot_platform(hass, entity_registry, snapshot, config_entry.entry_id)
+
+
+@pytest.mark.parametrize(
+    ("alert", "other"),
+    [
+        (B6Attributes.cleaning_reminder, B6Attributes.oilcup_full),
+        (B6Attributes.oilcup_full, B6Attributes.cleaning_reminder),
+    ],
+)
+async def test_hood_maintenance_alerts(
+    hass: HomeAssistant,
+    mock_config_entry: Callable[[DummyDevice], MockConfigEntry],
+    set_device_attribute: SetDeviceAttribute,
+    alert: B6Attributes,
+    other: B6Attributes,
+) -> None:
+    """Each hood alert follows its own flag."""
+    device = DummyDevice(
+        DeviceType.B6,
+        attributes={
+            B6Attributes.cleaning_reminder: False,
+            B6Attributes.oilcup_full: False,
+        },
+    )
+    config_entry = mock_config_entry(device)
+    with patch("homeassistant.components.midea._PLATFORMS", [Platform.BINARY_SENSOR]):
+        await setup_integration(hass, config_entry, device)
+
+    entries = entity_entries(hass, config_entry)
+    alert_id = entries[f"{TEST_DEVICE_ID}_{alert}"].entity_id
+    other_id = entries[f"{TEST_DEVICE_ID}_{other}"].entity_id
+    assert hass.states.is_state(alert_id, "off")
+
+    await set_device_attribute(device, alert, True)
+
+    assert hass.states.is_state(alert_id, "on")
+    assert hass.states.is_state(other_id, "off")
 
 
 async def test_binary_sensor_state_update(
